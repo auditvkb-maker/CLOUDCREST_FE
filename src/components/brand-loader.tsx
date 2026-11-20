@@ -1,4 +1,4 @@
-import logo from "@/assets/founderskite-logo.png";
+import logo from "@/assets/founderskite-mark.png";
 
 /**
  * Company-branded loading indicator: the FoundersKite mark on a soft disc,
@@ -27,7 +27,7 @@ export function BrandLoader({
           <img
             src={logo}
             alt="FoundersKite"
-            className="brand-loader-mark relative size-11 object-contain"
+            className="brand-loader-mark relative size-14 object-contain"
           />
         </div>
         {label && (
