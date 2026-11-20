@@ -84,7 +84,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
  * `app.cloudcrest.in` — so Google does not index the Vercel URL and the real
  * domain as two competing copies of the same pages.
  */
-const SITE_URL = "https://cloudcrestwebsite.vercel.app";
+const SITE_URL = "https://founderskite.vercel.app";
 
 /**
  * Structured data, so Google can show the business rather than just a link —

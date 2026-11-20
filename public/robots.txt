@@ -6,4 +6,4 @@ Disallow: /admin
 Disallow: /profile
 Disallow: /auth
 
-Sitemap: https://cloudcrestwebsite.vercel.app/sitemap.xml
+Sitemap: https://founderskite.vercel.app/sitemap.xml
