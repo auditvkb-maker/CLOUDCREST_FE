@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { MessageCircleQuestion, LifeBuoy, X, Send, Loader2, CheckCircle2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { MessageCircleQuestion, LifeBuoy, X, Send, Loader2, CheckCircle2, Sparkles, LogIn } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { AssistantChat } from "@/components/assistant-chat";
 
@@ -38,10 +39,6 @@ export function SupportFab() {
     setErr(null);
     setSent(false);
   };
-
-  // The support widget is only for signed-in customers — a signed-out visitor
-  // has no account to attach a ticket to.
-  if (!user) return null;
 
   const submit = async () => {
     setErr(null);
@@ -103,7 +100,24 @@ export function SupportFab() {
           )}
 
           <div className="p-4">
-            {showChat ? (
+            {!user ? (
+              <div className="text-center py-5 flex flex-col items-center gap-3">
+                <div className="size-11 rounded-full bg-primary/10 text-primary grid place-items-center">
+                  <Sparkles className="size-6" />
+                </div>
+                <p className="text-sm font-medium">Sign in to use the chat assistant</p>
+                <p className="text-[12px] text-muted-foreground">
+                  You need to sign in to ask the assistant about fees, documents and eligibility for any FoundersKite service.
+                </p>
+                <Link
+                  to="/auth"
+                  onClick={() => setOpen(false)}
+                  className="mt-1 inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-lg gradient-brand text-white text-sm font-semibold shadow-brand"
+                >
+                  <LogIn className="size-4" /> Sign in
+                </Link>
+              </div>
+            ) : showChat ? (
               <AssistantChat
                 onEscalate={(q) => {
                   setSent(false);
