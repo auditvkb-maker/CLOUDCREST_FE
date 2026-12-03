@@ -14,8 +14,12 @@ import { useCatalogGroups } from "@/lib/service-catalog";
  * Does not mount under `prefers-reduced-motion`.
  */
 
-/** Shortly after arriving, then every five minutes. Both easy to retune here. */
-const FIRST_RUN_MS = 45 * 1000;
+/**
+ * The opening nudge appears a few seconds after arriving — timed to follow the
+ * sidebar's 5s auto-collapse so it has the screen to itself — and leads with the
+ * structure finder. After that the service suggestions repeat every five minutes.
+ */
+const FIRST_RUN_MS = 8 * 1000;
 const REPEAT_MS = 5 * 60 * 1000;
 
 /**
@@ -30,6 +34,8 @@ const HOLD_MS = 7000;
 const SLIDE_OUT_MS = 700;
 
 const CURSOR_KEY = "cc-nudge-cursor";
+/** Set once the session's opening "find your structure" nudge has run. */
+const FINDER_SHOWN_KEY = "cc-nudge-finder-shown";
 /**
  * When the next appearance is due, as a timestamp.
  *
@@ -44,16 +50,48 @@ type Phase = "away" | "in" | "hold" | "out";
 
 export function ServiceNudge() {
   const [phase, setPhase] = useState<Phase>("away");
-  const [pick, setPick] = useState<{ slug: string; title: string; days?: string | null } | null>(
-    null,
-  );
+  const [pick, setPick] = useState<
+    { slug: string; title: string; days?: string | null; finder?: boolean } | null
+  >(null);
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { groups } = useCatalogGroups();
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [entered, setEntered] = useState(false);
 
+  /** Slide the chosen nudge in, hold, then out. */
+  const present = useCallback(
+    (picked: { slug: string; title: string; days?: string | null; finder?: boolean }) => {
+      setPick(picked);
+      setPhase("in");
+      timers.current.push(setTimeout(() => setPhase("hold"), SLIDE_IN_MS));
+      timers.current.push(setTimeout(() => setPhase("out"), SLIDE_IN_MS + HOLD_MS));
+      timers.current.push(setTimeout(() => setPhase("away"), SLIDE_IN_MS + HOLD_MS + SLIDE_OUT_MS));
+    },
+    [],
+  );
+
   const run = useCallback(() => {
+    // The session's opening nudge points at the structure finder — the natural
+    // first step for a founder who hasn't picked an entity type yet. Shown once,
+    // and never while the finder is already on screen. It needs no catalog, so
+    // it can appear even before the service list has loaded.
+    let finderShown = true;
+    try {
+      finderShown = sessionStorage.getItem(FINDER_SHOWN_KEY) === "1";
+    } catch {
+      finderShown = false;
+    }
+    if (!finderShown && !pathname.startsWith("/structure-finder")) {
+      try {
+        sessionStorage.setItem(FINDER_SHOWN_KEY, "1");
+      } catch {
+        /* blocked storage: it may show again next session, which is harmless */
+      }
+      present({ slug: "structure-finder", title: "", finder: true });
+      return true;
+    }
+
     const all = groups.flatMap((g) => g.items).filter((m) => m.slug);
     // Catalog not here yet (or empty): report failure so the caller retries
     // soon instead of booking the next appearance five minutes out.
@@ -82,13 +120,9 @@ export function ServiceNudge() {
     }
     if (!chosen) return false;
 
-    setPick({ slug: chosen.slug, title: chosen.title, days: chosen.timelineDays });
-    setPhase("in");
-    timers.current.push(setTimeout(() => setPhase("hold"), SLIDE_IN_MS));
-    timers.current.push(setTimeout(() => setPhase("out"), SLIDE_IN_MS + HOLD_MS));
-    timers.current.push(setTimeout(() => setPhase("away"), SLIDE_IN_MS + HOLD_MS + SLIDE_OUT_MS));
+    present({ slug: chosen.slug, title: chosen.title, days: chosen.timelineDays });
     return true;
-  }, [groups, pathname]);
+  }, [groups, pathname, present]);
 
   /**
    * Kept in a ref so the scheduling effect below can depend on nothing.
@@ -188,19 +222,41 @@ export function ServiceNudge() {
     >
       <button
         type="button"
-        onClick={() => navigate({ to: "/m/$slug", params: { slug: pick.slug } })}
-        aria-label={`Register for ${pick.title}`}
+        onClick={() =>
+          pick.finder
+            ? navigate({ to: "/structure-finder" })
+            : navigate({ to: "/m/$slug", params: { slug: pick.slug } })
+        }
+        aria-label={
+          pick.finder
+            ? "Find the optimal legal structure for your business"
+            : `Register for ${pick.title}`
+        }
         className="flex cursor-pointer items-end gap-2.5 rounded-r-2xl border border-l-0 border-border bg-surface py-3 pl-3 pr-4 shadow-[0_18px_44px_-14px_oklch(0.25_0.09_262_/_0.45)] transition-colors hover:bg-muted/40"
       >
         <DocCharacter />
         <span className="text-left">
-          <span className="block text-[13px] font-semibold leading-snug">
-            Register for {pick.title}
-          </span>
-          <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
-            {pick.days ? `Usually ${pick.days} · ` : ""}
-            <span className="font-semibold text-primary">Start now →</span>
-          </span>
+          {pick.finder ? (
+            <>
+              <span className="block text-[13px] font-semibold leading-snug">
+                Not sure which structure fits?
+              </span>
+              <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
+                Find your optimal legal structure ·{" "}
+                <span className="font-semibold text-primary">Take the 2-min quiz →</span>
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="block text-[13px] font-semibold leading-snug">
+                Register for {pick.title}
+              </span>
+              <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
+                {pick.days ? `Usually ${pick.days} · ` : ""}
+                <span className="font-semibold text-primary">Start now →</span>
+              </span>
+            </>
+          )}
         </span>
       </button>
     </div>

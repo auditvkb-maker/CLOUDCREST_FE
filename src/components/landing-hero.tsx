@@ -25,7 +25,7 @@ import {
 } from "@/components/name-check-result";
 import {
   Search, ArrowRight, ShieldCheck, Clock, Users, FileText, CheckCircle2, AlertCircle,
-  FileCheck2, BadgeCheck, ChevronDown,
+  FileCheck2, BadgeCheck, ChevronDown, Scale,
 } from "lucide-react";
 
 
@@ -439,6 +439,21 @@ export function LandingHero() {
                   </li>
                 ))}
               </ul>
+            )}
+
+            {/* For founders who haven't decided on an entity type yet: the
+                structure finder recommends one and deep-links into its wizard. */}
+            {!check && !checking && (
+              <div className="mt-3 text-center lg:text-left">
+                <Link
+                  to="/structure-finder"
+                  className="inline-flex items-center gap-1.5 text-[12.5px] sm:text-[13px] font-medium text-primary hover:underline"
+                >
+                  <Scale className="size-3.5 shrink-0" />
+                  Not sure which structure fits? Find yours in 2 minutes
+                  <ArrowRight className="size-3.5 shrink-0" />
+                </Link>
+              </div>
             )}
 
             {/* Optional, and folded away so it never gets between the applicant and the Check button. */}
