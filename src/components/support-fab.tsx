@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MessageCircleQuestion, LifeBuoy, X, Send, Loader2, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { AssistantChat } from "@/components/assistant-chat";
 
 const BACKEND = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
@@ -17,6 +18,19 @@ export function SupportFab() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // The "Ask" tab appears only once the backend says the assistant is switched on.
+  const [assistantOn, setAssistantOn] = useState(false);
+  const [tab, setTab] = useState<"ask" | "ticket">("ask");
+
+  useEffect(() => {
+    if (!open || !user) return;
+    fetch(`${BACKEND}/api/assistant/status`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then((d) => setAssistantOn(Boolean(d?.enabled)))
+      .catch(() => setAssistantOn(false));
+  }, [open, user]);
+
+  const showChat = assistantOn && tab === "ask";
 
   const reset = () => {
     setSubject("");
@@ -59,7 +73,7 @@ export function SupportFab() {
     <>
       {/* Panel */}
       {open && (
-        <div className="fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-80 rounded-2xl border border-border bg-surface shadow-elev overflow-hidden animate-in-up">
+        <div className={`fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] ${showChat ? "sm:w-96" : "sm:w-80"} rounded-2xl border border-border bg-surface shadow-elev overflow-hidden animate-in-up`}>
           <div className="gradient-hero text-white px-4 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <LifeBuoy className="size-4 text-primary" />
@@ -74,8 +88,31 @@ export function SupportFab() {
             </button>
           </div>
 
+          {assistantOn && (
+            <div className="flex border-b border-border text-[12px] font-semibold">
+              {(["ask", "ticket"] as const).map((t) => (
+                <button
+                  key={t}
+                  onClick={() => setTab(t)}
+                  className={`flex-1 py-2.5 ${tab === t ? "text-primary border-b-2 border-primary" : "text-muted-foreground hover:text-foreground"}`}
+                >
+                  {t === "ask" ? "Ask" : "Raise a ticket"}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="p-4">
-            {sent ? (
+            {showChat ? (
+              <AssistantChat
+                onEscalate={(q) => {
+                  setSent(false);
+                  setSubject(q.slice(0, 80));
+                  setMessage(q);
+                  setTab("ticket");
+                }}
+              />
+            ) : sent ? (
               <div className="text-center py-4 flex flex-col items-center gap-3">
                 <div className="size-11 rounded-full bg-success/15 text-success grid place-items-center">
                   <CheckCircle2 className="size-6" />
