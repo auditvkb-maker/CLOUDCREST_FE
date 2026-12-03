@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Loader2, Send, Sparkles, ShieldAlert } from "lucide-react";
 
@@ -15,10 +15,80 @@ const MASKS: [RegExp, string][] = [
 ];
 const maskIds = (s: string) => MASKS.reduce((t, [re, label]) => t.replace(re, label), s);
 
+// Minimal Markdown for assistant answers — paragraphs, bullet/numbered lists and **bold**.
+// Built from React elements (never dangerouslySetInnerHTML), so model output can't inject HTML.
+const LIST_RE = /^\s*([-*•]|\d+[.)])\s+/;
+function inline(text: string): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  const re = /\*\*(.+?)\*\*/g;
+  let last = 0;
+  let key = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) nodes.push(text.slice(last, m.index));
+    nodes.push(<strong key={key++}>{m[1]}</strong>);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) nodes.push(text.slice(last));
+  return nodes;
+}
+function Markdown({ text }: { text: string }) {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const blocks: ReactNode[] = [];
+  let i = 0;
+  let key = 0;
+  while (i < lines.length) {
+    if (!lines[i].trim()) {
+      i++;
+      continue;
+    }
+    if (LIST_RE.test(lines[i])) {
+      const ordered = /^\s*\d+[.)]\s+/.test(lines[i]);
+      const items: string[] = [];
+      while (i < lines.length && LIST_RE.test(lines[i])) {
+        items.push(lines[i].replace(LIST_RE, ""));
+        i++;
+      }
+      blocks.push(
+        ordered ? (
+          <ol key={key++} className="list-decimal pl-4 space-y-1">
+            {items.map((it, j) => (
+              <li key={j}>{inline(it)}</li>
+            ))}
+          </ol>
+        ) : (
+          <ul key={key++} className="list-disc pl-4 space-y-1">
+            {items.map((it, j) => (
+              <li key={j}>{inline(it)}</li>
+            ))}
+          </ul>
+        ),
+      );
+      continue;
+    }
+    const para: string[] = [];
+    while (i < lines.length && lines[i].trim() && !LIST_RE.test(lines[i])) {
+      para.push(lines[i]);
+      i++;
+    }
+    blocks.push(<p key={key++}>{inline(para.join(" "))}</p>);
+  }
+  return <div className="space-y-2 leading-relaxed">{blocks}</div>;
+}
+
 const STARTERS = [
   "What documents do I need for GST registration?",
   "How much does DIN cost?",
   "Which trade mark classes fit a bakery?",
+];
+
+// Shown in turn while the assistant works, so a slow first answer looks busy, not stuck.
+const THINKING = [
+  "Looking that up…",
+  "Checking the service catalog…",
+  "Reading the latest fees and documents…",
+  "Putting your answer together…",
+  "Almost ready…",
 ];
 
 /**
@@ -32,11 +102,22 @@ export function AssistantChat({ onEscalate }: { onEscalate: (question: string) =
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [masked, setMasked] = useState(false);
+  const [thinking, setThinking] = useState(0);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages, busy]);
+
+  // Step through the progress messages while waiting; hold on the last one if it runs long.
+  useEffect(() => {
+    if (!busy) {
+      setThinking(0);
+      return;
+    }
+    const id = setInterval(() => setThinking((n) => Math.min(n + 1, THINKING.length - 1)), 2500);
+    return () => clearInterval(id);
+  }, [busy]);
 
   const ask = async (text: string) => {
     const q = text.trim();
@@ -95,7 +176,7 @@ export function AssistantChat({ onEscalate }: { onEscalate: (question: string) =
                   : "max-w-[90%] rounded-2xl rounded-bl-sm bg-muted px-3 py-2 text-[13px] whitespace-pre-wrap"
               }
             >
-              {m.content}
+              {m.role === "assistant" ? <Markdown text={m.content} /> : m.content}
               {m.sources && m.sources.length > 0 && (
                 <div className="mt-2 pt-2 border-t border-border/60 flex flex-wrap gap-1.5">
                   {m.sources.map((s) => (
@@ -116,7 +197,7 @@ export function AssistantChat({ onEscalate }: { onEscalate: (question: string) =
 
         {busy && (
           <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" /> Looking that up…
+            <Loader2 className="size-3.5 animate-spin" /> {THINKING[thinking]}
           </div>
         )}
         <div ref={endRef} />
