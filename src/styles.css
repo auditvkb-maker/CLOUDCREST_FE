@@ -323,6 +323,17 @@
   50% { opacity: 0.55; }
 }
 
+/* Indeterminate progress bar — a short segment sweeps across the track while waiting. */
+@keyframes indeterminate {
+  0%   { transform: translateX(-100%) scaleX(0.4); }
+  50%  { transform: translateX(25%)   scaleX(0.6); }
+  100% { transform: translateX(160%)  scaleX(0.4); }
+}
+@utility progress-indeterminate {
+  transform-origin: left;
+  animation: indeterminate 1.15s ease-in-out infinite;
+}
+
 @utility animate-in-up {
   animation: fade-in-up 0.5s cubic-bezier(0.32, 0.72, 0, 1) both;
 }

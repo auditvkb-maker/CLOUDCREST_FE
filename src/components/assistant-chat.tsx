@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Loader2, Send, Sparkles, ShieldAlert } from "lucide-react";
+import { Send, Sparkles, ShieldAlert } from "lucide-react";
 
 const BACKEND = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
@@ -82,15 +82,6 @@ const STARTERS = [
   "Which trade mark classes fit a bakery?",
 ];
 
-// Shown in turn while the assistant works, so a slow first answer looks busy, not stuck.
-const THINKING = [
-  "Looking that up…",
-  "Checking the service catalog…",
-  "Reading the latest fees and documents…",
-  "Putting your answer together…",
-  "Almost ready…",
-];
-
 /**
  * FoundersKite Assistant chat, inside the support panel. The backend (/api/assistant/chat) looks up
  * fees, documents and rules in the catalog for each question and has the model answer from those,
@@ -102,22 +93,11 @@ export function AssistantChat({ onEscalate }: { onEscalate: (question: string) =
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [masked, setMasked] = useState(false);
-  const [thinking, setThinking] = useState(0);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages, busy]);
-
-  // Step through the progress messages while waiting; hold on the last one if it runs long.
-  useEffect(() => {
-    if (!busy) {
-      setThinking(0);
-      return;
-    }
-    const id = setInterval(() => setThinking((n) => Math.min(n + 1, THINKING.length - 1)), 2500);
-    return () => clearInterval(id);
-  }, [busy]);
 
   const ask = async (text: string) => {
     const q = text.trim();
@@ -196,8 +176,10 @@ export function AssistantChat({ onEscalate }: { onEscalate: (question: string) =
         ))}
 
         {busy && (
-          <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
-            <Loader2 className="size-3.5 animate-spin" /> {THINKING[thinking]}
+          <div className="flex justify-start" role="status" aria-label="Assistant is thinking">
+            <div className="h-1.5 w-28 overflow-hidden rounded-full bg-muted">
+              <div className="h-full w-full rounded-full gradient-brand progress-indeterminate" />
+            </div>
           </div>
         )}
         <div ref={endRef} />
