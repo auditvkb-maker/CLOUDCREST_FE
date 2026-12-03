@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Send, Sparkles, ShieldAlert } from "lucide-react";
+import { Loader2, Send, Sparkles, ShieldAlert } from "lucide-react";
 
 const BACKEND = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
@@ -82,6 +82,10 @@ const STARTERS = [
   "Which trade mark classes fit a bakery?",
 ];
 
+// Generic, honest waiting messages — they cycle until the answer arrives, so the chat always
+// looks busy without claiming a specific step that may not have happened on a fast reply.
+const THINKING = ["Thinking…", "Searching…", "Working on it…", "Almost there…"];
+
 /**
  * FoundersKite Assistant chat, inside the support panel. The backend (/api/assistant/chat) looks up
  * fees, documents and rules in the catalog for each question and has the model answer from those,
@@ -93,11 +97,22 @@ export function AssistantChat({ onEscalate }: { onEscalate: (question: string) =
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [masked, setMasked] = useState(false);
+  const [thinking, setThinking] = useState(0);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [messages, busy]);
+
+  // Cycle the waiting messages, looping, until the answer arrives.
+  useEffect(() => {
+    if (!busy) {
+      setThinking(0);
+      return;
+    }
+    const id = setInterval(() => setThinking((n) => (n + 1) % THINKING.length), 1800);
+    return () => clearInterval(id);
+  }, [busy]);
 
   const ask = async (text: string) => {
     const q = text.trim();
@@ -176,10 +191,9 @@ export function AssistantChat({ onEscalate }: { onEscalate: (question: string) =
         ))}
 
         {busy && (
-          <div className="flex justify-start" role="status" aria-label="Assistant is thinking">
-            <div className="h-1.5 w-28 overflow-hidden rounded-full bg-muted">
-              <div className="h-full w-full rounded-full gradient-brand progress-indeterminate" />
-            </div>
+          <div className="flex items-center gap-2 text-[12px] text-muted-foreground" role="status">
+            <Loader2 className="size-3.5 animate-spin" />
+            <span className="transition-opacity">{THINKING[thinking]}</span>
           </div>
         )}
         <div ref={endRef} />
