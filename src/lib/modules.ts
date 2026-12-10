@@ -12,6 +12,8 @@ export type ModuleItem = {
   icon: React.ComponentType<{ className?: string }>;
   authority: string;
   form?: string;
+  /** Admin-authored description (About tab). Empty when unset — the card falls back. */
+  description?: string | null;
   /** Home-card chips, admin-editable (null when unset — the card falls back). */
   timelineDays?: string | null;
   documentsCount?: number | null;
@@ -111,7 +113,7 @@ export type CatalogGroup = {
   label: string;
   comingSoon?: boolean;
   items: {
-    slug: string; title: string; short: string; authority: string; form: string; icon?: string;
+    slug: string; title: string; short: string; description?: string | null; authority: string; form: string; icon?: string;
     timelineDays?: string | null; documentsCount?: number | null; featured?: boolean;
   }[];
 };
@@ -234,6 +236,7 @@ export function catalogToGroups(groups: CatalogGroup[]): ModuleGroup[] {
             slug: i.slug,
             title: i.title,
             short: i.short || i.title,
+            description: i.description ?? null,
             icon: groupIcon,
             authority: i.authority || "—",
             form: i.form || undefined,

@@ -22,6 +22,7 @@ import {
 } from "@/lib/company-types";
 import { useFeeEstimate, type FeeContext } from "@/lib/fees-api";
 import { INDIAN_STATES, INDUSTRY_TYPES } from "@/lib/form-options";
+import { DistrictSelect, usePincodeAutofill } from "@/components/address-fields";
 import {
   AlertTriangle, Download, ArrowLeft, ArrowRight, CheckCircle2,
   Circle, FileText, Info, ShieldCheck, Zap, ClipboardList, FileDown, Send, Lock,
@@ -246,6 +247,7 @@ export function CompanyWizard({
   const effectiveIndustry = industryType === "Other" ? industryOther.trim() : industryType;
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
+  const [district, setDistrict] = useState("");
   const [pincode, setPincode] = useState("");
   const [nominee, setNominee] = useState("");
   const [applicantEmail, setApplicantEmail] = useState("");
@@ -254,7 +256,9 @@ export function CompanyWizard({
   // directors' existing DINs (blank rows allowed — new DINs apply via SPICe+).
   const [sameDirShar, setSameDirShar] = useState(true);
   const [additionalShareholders, setAdditionalShareholders] = useState<number>(1);
-  const [dins, setDins] = useState<{ din: string; name: string }[]>([{ din: "", name: "" }]);
+  const [dins, setDins] = useState<{ din: string; name: string; dsc: boolean }[]>([{ din: "", name: "", dsc: false }]);
+  // How many of the listed directors already hold a Digital Signature Certificate.
+  const dscHolders = dins.filter((d) => d.dsc).length;
 
   useEffect(() => {
     if (!user) return;
@@ -278,6 +282,13 @@ export function CompanyWizard({
   const [stepError, setStepError] = useState<string | null>(null);
   // "How would you like to proceed?" popup, opened when a type card is clicked.
   const [proceedOpen, setProceedOpen] = useState(false);
+
+  // Auto-fill State + District when a valid PIN code is entered.
+  usePincodeAutofill(pincode, (loc) => {
+    if (loc.state) setState(loc.state);
+    if (loc.district) setDistrict(loc.district);
+    setErrors((prev) => ({ ...prev, state: "", district: "", pincode: "" }));
+  });
 
   // Entity-type picker, driven by the catalog. Each `company-*` sibling becomes
   // a card; its title and form come from the catalog, while the legal suffix and
@@ -494,8 +505,13 @@ export function CompanyWizard({
         if (!globalMsg) globalMsg = "State is required.";
       }
 
+      if (!district.trim()) {
+        newErrors.district = "Please select a district.";
+        if (!globalMsg) globalMsg = "District is required.";
+      }
+
       if (!city.trim()) {
-        newErrors.city = "Please enter city / district.";
+        newErrors.city = "Please enter a city / town.";
         if (!globalMsg) globalMsg = "City is required.";
       }
 
@@ -587,11 +603,13 @@ export function CompanyWizard({
           suffix: effectiveSuffix,
           form: selected.form,
           directors,
+          dscHolders,
           ...(liabilityChoice ? { liability: isGuarantee ? LIABILITY_LABEL.guarantee : LIABILITY_LABEL.shares } : {}),
           ...(isGuarantee ? { members } : { shareholders, capital }),
           objects,
           address,
           city,
+          district,
           state,
           pincode,
           // Catalog-driven line items; the PDF renders whatever labels it gets.
@@ -837,14 +855,14 @@ export function CompanyWizard({
                           active={liability === "shares"}
                           onClick={() => setLiability("shares")}
                           title="Limited by Shares"
-                          subtitle="You'll state a share capital"
+                          subtitle="Has a share capital you'll set"
                           tooltip="Limited by Shares: Members' liability is limited to the unpaid amount on shares held by them. Most common for commercial businesses."
                         />
                         <OptionCard
                           active={liability === "guarantee"}
                           onClick={() => setLiability("guarantee")}
                           title="Limited by Guarantee"
-                          subtitle="No share capital — you'll state a number of members"
+                          subtitle="No share capital — you'll set the number of members"
                           tooltip="Limited by Guarantee: Members guarantee a fixed amount to contribute toward assets if wound up. Common for non-profits, clubs & associations."
                         />
                       </div>
@@ -1085,7 +1103,7 @@ export function CompanyWizard({
                     </div>
                     <div className="space-y-2">
                       {dins.map((d, i) => (
-                        <div key={i} className="flex gap-2">
+                        <div key={i} className="flex flex-wrap items-center gap-2">
                           <input
                             value={d.din}
                             maxLength={8}
@@ -1097,10 +1115,25 @@ export function CompanyWizard({
                             value={d.name}
                             onChange={(e) => setDins((a) => a.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
                             placeholder="Director Name"
-                            className="flex-1 bg-input border border-border rounded-lg px-3 py-2.5 text-sm ring-focus"
+                            className="flex-1 min-w-[140px] bg-input border border-border rounded-lg px-3 py-2.5 text-sm ring-focus"
                           />
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={d.dsc}
+                            aria-label={`Director ${i + 1} has a DSC`}
+                            onClick={() => setDins((a) => a.map((x, j) => (j === i ? { ...x, dsc: !x.dsc } : x)))}
+                            title="Does this director already have a Digital Signature Certificate (DSC)?"
+                            className={
+                              "shrink-0 inline-flex items-center gap-1.5 h-[42px] px-3 rounded-lg border text-[11px] font-semibold uppercase tracking-wider transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/40 " +
+                              (d.dsc ? "border-primary/40 bg-primary/10 text-primary" : "border-border bg-input text-muted-foreground")
+                            }
+                          >
+                            <span className={"inline-block size-2 rounded-full " + (d.dsc ? "bg-primary" : "bg-muted-foreground/40")} />
+                            DSC {d.dsc ? "Yes" : "No"}
+                          </button>
                           {i === dins.length - 1 ? (
-                            <button type="button" onClick={() => setDins((a) => [...a, { din: "", name: "" }])} title="Add" className="shrink-0 size-[42px] grid place-items-center rounded-lg bg-primary/10 text-primary hover:bg-primary/20">
+                            <button type="button" onClick={() => setDins((a) => [...a, { din: "", name: "", dsc: false }])} title="Add" className="shrink-0 size-[42px] grid place-items-center rounded-lg bg-primary/10 text-primary hover:bg-primary/20">
                               <span className="text-lg leading-none">+</span>
                             </button>
                           ) : (
@@ -1111,7 +1144,10 @@ export function CompanyWizard({
                         </div>
                       ))}
                     </div>
-                    <p className="mt-1.5 text-[11px] text-muted-foreground">Leave blank if DIN not yet allotted.</p>
+                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                      <p className="text-[11px] text-muted-foreground">Leave the DIN blank if it is not yet allotted. Toggle <span className="font-semibold">DSC</span> for each director who already has a Digital Signature Certificate.</p>
+                      <span className="shrink-0 text-[11px] font-semibold text-foreground/80">{dscHolders} of {dins.length} {dins.length === 1 ? "director has" : "directors have"} a DSC</span>
+                    </div>
                   </div>
                 </Card>
               )}
@@ -1131,11 +1167,19 @@ export function CompanyWizard({
                         }
                       />
                     </Field>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <Field label="PIN Code *" error={errors.pincode}>
+                        <Input
+                          value={pincode}
+                          onChange={(v) => { setPincode(v); setErrors((prev) => ({ ...prev, pincode: "" })); }}
+                          placeholder="400001"
+                          error={errors.pincode}
+                        />
+                      </Field>
                       <Field label="State *" error={errors.state}>
                         <select
                           value={state}
-                          onChange={(e) => { setState(e.target.value); setErrors((prev) => ({ ...prev, state: "" })); }}
+                          onChange={(e) => { setState(e.target.value); setDistrict(""); setErrors((prev) => ({ ...prev, state: "" })); }}
                           className={
                             "w-full bg-input border rounded-lg px-3 py-2.5 text-sm ring-focus transition-shadow " +
                             (errors.state ? "border-destructive focus:ring-destructive/25" : "border-border")
@@ -1146,20 +1190,20 @@ export function CompanyWizard({
                           ))}
                         </select>
                       </Field>
-                      <Field label="City / District *" error={errors.city}>
+                      <Field label="District *" error={errors.district}>
+                        <DistrictSelect
+                          state={state}
+                          value={district}
+                          onChange={(v) => { setDistrict(v); setErrors((prev) => ({ ...prev, district: "" })); }}
+                          error={errors.district}
+                        />
+                      </Field>
+                      <Field label="City / Town *" error={errors.city}>
                         <Input
                           value={city}
                           onChange={(v) => { setCity(v); setErrors((prev) => ({ ...prev, city: "" })); }}
                           placeholder="Hyderabad"
                           error={errors.city}
-                        />
-                      </Field>
-                      <Field label="PIN Code *" error={errors.pincode}>
-                        <Input
-                          value={pincode}
-                          onChange={(v) => { setPincode(v); setErrors((prev) => ({ ...prev, pincode: "" })); }}
-                          placeholder="400001"
-                          error={errors.pincode}
                         />
                       </Field>
                     </div>
@@ -1414,9 +1458,11 @@ export function CompanyWizard({
           ...(effectiveIndustry ? { industryType: effectiveIndustry } : {}),
           address,
           city,
+          district,
           state,
           pincode,
           directors,
+          dscHolders,
           // Guarantee companies file a member count and no share capital; share
           // companies file shareholders + authorised/paid-up capital.
           ...(isGuarantee

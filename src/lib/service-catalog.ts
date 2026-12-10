@@ -335,7 +335,9 @@ export function resolveFees(
   // this service, so they replace the standard professional/govt/GST split.
   const custom = (service?.feeLines ?? []).filter((l) => l.label?.trim());
   if (custom.length > 0) {
-    const lines = custom.map((l) => ({ label: l.label, amount: Number(l.amount) || 0 }));
+    const lines = custom
+      .map((l) => ({ label: l.label, amount: Number(l.amount) || 0 }))
+      .filter((l) => l.amount > 0);
     return {
       lines,
       total: lines.reduce((sum, l) => sum + l.amount, 0),
@@ -357,7 +359,7 @@ export function resolveFees(
     { label: `GST @ ${gstPercent}% (on professional fee)`, amount: gst },
   ];
 
-  const lines = rawLines.filter((l) => l.amount > 0 || l.label === "Professional Fee");
+  const lines = rawLines.filter((l) => l.amount > 0);
 
   return {
     lines,

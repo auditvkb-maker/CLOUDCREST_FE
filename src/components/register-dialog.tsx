@@ -58,6 +58,9 @@ export function RegisterDialog({
   const navigate = useNavigate();
   const [name, setName] = useState(initialName ?? "");
   const [business, setBusiness] = useState("");
+  // Individual accounts have no business name, so the field is hidden for them;
+  // it shows only once we know the signed-in account is a business account.
+  const [isBusinessAccount, setIsBusinessAccount] = useState(false);
   const [email, setEmail] = useState(initialEmail ?? "");
   const [phone, setPhone] = useState(initialPhone ?? "");
   const [notes, setNotes] = useState("");
@@ -110,6 +113,7 @@ export function RegisterDialog({
       .then((data) => {
         if (data) {
           const businessRecord = data.businesses?.[0] || {};
+          setIsBusinessAccount(Array.isArray(data.businesses) && data.businesses.length > 0);
           setName((n) => n || initialName || `${data.user?.firstName || ""} ${data.user?.lastName || ""}`.trim());
           setBusiness((b) => b || businessRecord.businessName || "");
           setPhone((p) => p || initialPhone || data.user?.phone || "");
@@ -470,9 +474,11 @@ export function RegisterDialog({
               <FieldLabel label="Full name">
                 <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Rahul Sharma" className="w-full bg-input border border-border rounded-lg px-3 py-2.5 text-sm ring-focus" />
               </FieldLabel>
-              <FieldLabel label="Business name">
-                <input value={business} onChange={(e) => setBusiness(e.target.value)} placeholder="Acme Pvt Ltd" className="w-full bg-input border border-border rounded-lg px-3 py-2.5 text-sm ring-focus" />
-              </FieldLabel>
+              {isBusinessAccount && (
+                <FieldLabel label="Business name">
+                  <input value={business} onChange={(e) => setBusiness(e.target.value)} placeholder="Acme Pvt Ltd" className="w-full bg-input border border-border rounded-lg px-3 py-2.5 text-sm ring-focus" />
+                </FieldLabel>
+              )}
               <FieldLabel label="Email">
                 <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.in" className="w-full bg-input border border-border rounded-lg px-3 py-2.5 text-sm ring-focus" />
               </FieldLabel>

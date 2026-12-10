@@ -139,7 +139,7 @@ function CategoryPage() {
                       {m.title}
                     </h2>
                     <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-muted-foreground">
-                      {describe(m.slug, m.title, m.short)}
+                      {m.description?.trim() ? m.description : describe(m.slug, m.title, m.short)}
                     </p>
 
                     <div className="mt-5 flex flex-wrap items-center gap-2">

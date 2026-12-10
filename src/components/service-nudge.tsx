@@ -229,7 +229,7 @@ export function ServiceNudge() {
         }
         aria-label={
           pick.finder
-            ? "Find the optimal legal structure for your business"
+            ? "Find the optimal legal entity for your business"
             : `Register for ${pick.title}`
         }
         className="flex cursor-pointer items-end gap-2.5 rounded-r-2xl border border-l-0 border-border bg-surface py-3 pl-3 pr-4 shadow-[0_18px_44px_-14px_oklch(0.25_0.09_262_/_0.45)] transition-colors hover:bg-muted/40"
@@ -239,10 +239,10 @@ export function ServiceNudge() {
           {pick.finder ? (
             <>
               <span className="block text-[13px] font-semibold leading-snug">
-                Not sure which structure fits?
+                Not sure which entity fits?
               </span>
               <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
-                Find your optimal legal structure ·{" "}
+                Find your optimal legal entity ·{" "}
                 <span className="font-semibold text-primary">Take the 2-min quiz →</span>
               </span>
             </>

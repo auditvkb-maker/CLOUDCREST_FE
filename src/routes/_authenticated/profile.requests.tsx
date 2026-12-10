@@ -502,7 +502,7 @@ function RegistrationDetailDialog({
 
           {/* Registered Office Address Card — each field under its own name, so
               the applicant can confirm exactly what was filed for each one. */}
-          {(fd.address || fd.city || fd.state || fd.pincode) && (
+          {(fd.address || fd.city || fd.district || fd.state || fd.pincode) && (
             <div className="p-4 rounded-xl border border-border/70 bg-card space-y-2 shadow-sm">
               <div className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2 border-b border-border/60 pb-2">
                 <Building2 className="size-3.5" /> Registered Office Address
@@ -515,6 +515,10 @@ function RegistrationDetailDialog({
                 <div>
                   <span className="text-[11px] text-muted-foreground block">City</span>
                   <span className="font-medium text-foreground break-words">{fd.city || "—"}</span>
+                </div>
+                <div>
+                  <span className="text-[11px] text-muted-foreground block">District</span>
+                  <span className="font-medium text-foreground break-words">{fd.district || "—"}</span>
                 </div>
                 <div>
                   <span className="text-[11px] text-muted-foreground block">State</span>

@@ -40,6 +40,8 @@ export type LlpFeeContext = {
   partners?: number;
   /** Indian LLP (FiLLiP) vs Foreign LLP (FC) — each is priced on its own catalog row. */
   jurisdiction?: "indian" | "foreign";
+  /** State / UT of the registered office — drives the LLP Agreement stamp duty. */
+  state?: string;
 };
 
 /**
@@ -217,7 +219,9 @@ export function useFeeEstimate(ctx: FeeContext, enabled = true): FeeEstimate {
   });
 
   return {
-    lines: data?.lines ?? [],
+    // Drop any ₹0 line — a waived/not-applicable fee is noise in the breakdown.
+    // The total is unaffected (those lines contribute nothing).
+    lines: (data?.lines ?? []).filter((l) => l.amount > 0),
     total: data?.total ?? 0,
     fromCatalog: data?.fromCatalog ?? false,
     stateKnown: data?.stateKnown ?? true,

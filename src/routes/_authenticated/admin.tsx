@@ -676,7 +676,7 @@ function AdminDetailDialog({
 
               {/* Office address — one named field per input, matching the form
                   the applicant filled in. */}
-              {(fd.address || fd.city || fd.state || fd.pincode) && (
+              {(fd.address || fd.city || fd.district || fd.state || fd.pincode) && (
                 <div className="p-4 rounded-xl border border-border/70 bg-card space-y-2 shadow-sm">
                   <div className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2 border-b border-border/60 pb-2">
                     <Building2 className="size-3.5" /> Registered Office
@@ -689,6 +689,10 @@ function AdminDetailDialog({
                     <div>
                       <span className="text-[11px] text-muted-foreground block">City</span>
                       <span className="font-medium text-foreground break-words">{fd.city || "—"}</span>
+                    </div>
+                    <div>
+                      <span className="text-[11px] text-muted-foreground block">District</span>
+                      <span className="font-medium text-foreground break-words">{fd.district || "—"}</span>
                     </div>
                     <div>
                       <span className="text-[11px] text-muted-foreground block">State</span>

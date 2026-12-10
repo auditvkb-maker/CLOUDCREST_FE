@@ -371,155 +371,155 @@ type Question = { id: string; title: string; tip: string; options: QOption[] };
 const QUESTIONS: Question[] = [
   {
     id: "q1",
-    title: "What is the main goal of what you are starting?",
-    tip: "Profit-making businesses, charities, clubs, and joint families each have their own special legal setups.",
+    title: "What best describes what you are setting up?",
+    tip: "The law has separate structures for businesses, charities, member bodies and family wealth. This first answer narrows the options.",
     options: [
       {
         value: "earn_profit",
-        label: "Earn profit by selling products or services",
-        helper: "Regular commercial business, shop, startup, or freelancing",
+        label: "A business that earns a profit",
+        helper: "A startup, shop, service firm or freelance practice selling products or services",
         scores: { pvt_ltd: 16, llp: 16, proprietorship: 18, partnership: 16, trust: -40, society: -40, huf: -30 },
       },
       {
         value: "charity_cause",
-        label: "Run a charity, school, temple, or social cause",
-        helper: "Non-profit work where money goes back into the cause",
+        label: "A charity or social cause",
+        helper: "A school, temple, NGO or similar non-profit, where all income goes back into the cause",
         scores: { trust: 50, society: 24, pvt_ltd: -40, llp: -40, proprietorship: -40, partnership: -40, huf: -35 },
       },
       {
         value: "club_housing_group",
-        label: "Run a club, housing society, or member group",
-        helper: "A group of members coming together for a shared purpose",
+        label: "A club, association or housing society",
+        helper: "Members coming together for a shared, non-commercial purpose",
         scores: { society: 54, trust: 16, pvt_ltd: -40, llp: -40, proprietorship: -40, partnership: -40, huf: -35 },
       },
       {
         value: "joint_family_wealth",
-        label: "Manage joint family property or family wealth",
-        helper: "Ancestral assets or income for a Hindu, Jain, Sikh, or Buddhist family",
+        label: "A vehicle for joint family property or wealth",
+        helper: "Ancestral or family assets and income of a Hindu, Jain, Sikh or Buddhist family",
         scores: { huf: 58, partnership: 8, trust: 6, proprietorship: -10, llp: -18, pvt_ltd: -28, society: -35 },
       },
     ],
   },
   {
     id: "q2",
-    title: "How many people will own or run this with you?",
-    tip: "Some structures allow a single owner, while others require two or more people.",
+    title: "Who will own and run it?",
+    tip: "Some structures can be owned by one person. Others need at least two partners or members.",
     options: [
       {
         value: "just_me",
-        label: "Just me (1 person)",
-        helper: "I am starting and running this solo",
+        label: "Only me",
+        helper: "I will be the sole owner and decision-maker",
         scores: { proprietorship: 44, pvt_ltd: 0, llp: -34, partnership: -34, society: -40, trust: -14, huf: -20 },
       },
       {
         value: "two_plus",
-        label: "Me and 1 or more partners (2+ people)",
-        helper: "Co-founders, friends, or family partners",
+        label: "Me and one or more partners",
+        helper: "Co-founders, friends or family members coming in as partners",
         scores: { llp: 22, partnership: 22, pvt_ltd: 18, trust: 14, proprietorship: -34, society: 4, huf: -8 },
       },
       {
         value: "joint_family",
-        label: "My joint family members",
-        helper: "Parents, children, or siblings in a joint family",
+        label: "Members of my joint family",
+        helper: "Parents, children, siblings and other members of the joint family",
         scores: { huf: 44, partnership: 8, trust: 6, proprietorship: -12, llp: -10, pvt_ltd: -16, society: -24 },
       },
       {
         value: "larger_group",
-        label: "A larger group of members (7 or more people)",
-        helper: "Community members, trustees, or association members",
+        label: "A larger group (7 or more members)",
+        helper: "Community members, trustees or members of an association",
         scores: { society: 38, trust: 12, pvt_ltd: 6, llp: 4, partnership: -10, proprietorship: -36, huf: -20 },
       },
     ],
   },
   {
     id: "q3",
-    title: "How do you plan to fund this?",
-    tip: "Outside investors usually ask for a specific company structure so they can hold shares.",
+    title: "How will you fund it?",
+    tip: "Investors who take equity generally expect a company, because only a company can issue shares to them.",
     options: [
       {
         value: "outside_investors",
-        label: "Raise money from outside investors",
-        helper: "Angel investors, VC funding, or offering ownership shares to employees",
+        label: "Equity from outside investors",
+        helper: "Angel or VC funding, with shares issued to investors and, over time, to employees",
         scores: { pvt_ltd: 42, llp: -22, partnership: -26, proprietorship: -28, trust: -24, society: -24, huf: -30 },
       },
       {
         value: "savings_and_loans",
-        label: "Own savings and bank loans",
-        helper: "Bootstrapped—we may take a business loan later, no outside equity investors",
+        label: "My own savings, with bank loans if needed",
+        helper: "Bootstrapped. I may borrow later but will not bring in equity investors",
         scores: { llp: 20, partnership: 16, proprietorship: 14, pvt_ltd: 8, huf: 6, trust: -8, society: -8 },
       },
       {
         value: "small_savings",
-        label: "Personal savings along with partner share",
-        helper: "Founders pool their own money, no outside investors",
+        label: "Capital pooled by the founders",
+        helper: "Each partner contributes their own money, with no outside investors",
         scores: { proprietorship: 24, partnership: 18, llp: 8, huf: 8, pvt_ltd: -14, trust: -4, society: -6 },
       },
       {
         value: "donations_grants",
-        label: "Donations, grants, or member fees",
-        helper: "Funded by public/private donations, government grants, or member subscriptions",
+        label: "Donations, grants or membership fees",
+        helper: "Funded by public or private donations, government grants or member subscriptions",
         scores: { trust: 30, society: 28, pvt_ltd: -22, llp: -24, proprietorship: -26, partnership: -26, huf: -18 },
       },
     ],
   },
   {
     id: "q4",
-    title: "Do you plan to offer ESOPs, raise money through CCPS, or get DPIIT Startup India recognition?",
-    tip: "ESOPs (employee stock options) and CCPS (compulsorily convertible preference shares, the usual way angel/VC money comes in) can only be issued by a company. DPIIT recognition is open to Pvt Ltd companies, LLPs and registered partnership firms, but the 3-year startup income-tax holiday is only for Pvt Ltd companies and LLPs.",
+    title: "Do you plan to issue ESOPs or CCPS, or apply for DPIIT Startup India recognition?",
+    tip: "Only a company can issue ESOPs (employee stock options) and CCPS (compulsorily convertible preference shares, the usual instrument for angel and VC funding). Private limited companies, LLPs and registered partnership firms can all get DPIIT recognition. The three-year startup tax holiday, however, is available only to companies and LLPs.",
     options: [
       {
         value: "esop_ccps",
-        label: "Yes — ESOPs for my team and/or CCPS for investors",
-        helper: "Startup-style equity funding; likely to apply for DPIIT recognition too",
+        label: "Yes, ESOPs for the team and/or CCPS for investors",
+        helper: "A funded startup that is likely to apply for DPIIT recognition as well",
         scores: { pvt_ltd: 44, llp: -20, partnership: -24, proprietorship: -30, trust: -24, society: -24, huf: -28 },
       },
       {
         value: "dpiit_only",
-        label: "Only DPIIT Startup India recognition — no ESOPs or investor shares",
-        helper: "Want startup benefits (tax holiday, easier compliance, govt tenders) while founders keep full ownership",
+        label: "Only DPIIT recognition, with no ESOPs or investor shares",
+        helper: "Startup benefits (tax holiday, lighter compliance, easier access to government tenders) while the founders keep full ownership",
         scores: { llp: 26, pvt_ltd: 18, partnership: 6, proprietorship: -24, trust: -18, society: -18, huf: -20 },
       },
       {
         value: "none_apply",
-        label: "No — none of these apply to my business",
-        helper: "Regular business without startup funding or recognition plans",
+        label: "No, none of these apply",
+        helper: "A conventional business with no plans for startup funding or recognition",
         scores: { proprietorship: 18, partnership: 18, llp: 10, huf: 4, pvt_ltd: -10, trust: 0, society: 0 },
       },
       {
         value: "not_applicable_social_family",
-        label: "Not applicable (charity, club, or family setup)",
-        helper: "Focused on a social cause, members, or family",
+        label: "Not applicable",
+        helper: "This is a charity, club or family set-up",
         scores: { trust: 16, society: 16, huf: 16, pvt_ltd: -16, llp: -14, partnership: -10, proprietorship: -10 },
       },
     ],
   },
   {
     id: "q5",
-    title: "What will you do with the profit, and what happens if the owner leaves?",
-    tip: "Each structure handles profit and exits differently. A company pays less tax on profit it keeps, partners can take their profit share tax-free, and a one-person business simply stops when the owner does.",
+    title: "How will profits be used, and what happens if an owner exits?",
+    tip: "Each structure treats retained profit and ownership changes differently. A company is taxed at a lower rate on profit it keeps. Partners receive their profit share tax-free in their own hands. A proprietorship ends when the proprietor stops.",
     options: [
       {
         value: "retain_sell_shares",
-        label: "Keep profit in the business to grow it, and sell my shares one day",
-        helper: "Like most startups—owners or investors cash out by selling their stake",
+        label: "Reinvest profits to grow, and exit by selling shares later",
+        helper: "The usual startup path, where founders and investors cash out by selling their stake",
         scores: { pvt_ltd: 34, llp: 4, partnership: -14, proprietorship: -20, trust: -16, society: -16, huf: -16 },
       },
       {
         value: "distribute_partner_buyout",
-        label: "Split the profit among partners regularly",
-        helper: "If a partner leaves, the others pay them for their share and keep the business running",
+        label: "Distribute profits among the partners regularly",
+        helper: "If a partner leaves, the others buy out their share and the business carries on",
         scores: { llp: 30, partnership: 22, pvt_ltd: -4, proprietorship: -16, trust: -14, society: -14, huf: -4 },
       },
       {
         value: "withdraw_close",
-        label: "Take the profit home myself",
-        helper: "If I stop working, the business simply shuts down",
+        label: "Take the profits myself",
+        helper: "The business depends on me and closes if I stop",
         scores: { proprietorship: 32, partnership: 6, huf: 4, llp: -12, pvt_ltd: -20, trust: -14, society: -14 },
       },
       {
         value: "surplus_cause_family",
-        label: "No personal profit—money stays with the cause or family",
-        helper: "For charities, clubs, or family property; it carries on under trustees, members, or family",
+        label: "No private profit. Any surplus stays with the cause or family",
+        helper: "A charity, club or family set-up that continues under its trustees, members or family",
         scores: { trust: 26, society: 26, huf: 28, pvt_ltd: -20, llp: -18, partnership: -12, proprietorship: -16 },
       },
     ],
@@ -584,7 +584,7 @@ const CURATED_WHYNOT: Record<string, string[]> = {
     "Natural Fit for Clubs & Housing Societies: Member contributions fit cleanly under club/RWA tax rules.",
   ],
   huf_vs_partnership: [
-    "Pay Less Tax With Personal Slabs: A Partnership Firm pays a flat 31.2% tax from ₹1, while an HUF gets its own separate ₹4 Lakh tax-free slab (TY 2026–27).",
+    "Pay Less Tax With Personal Slabs: A Partnership Firm pays a flat 31.2% tax from ₹1, while an HUF gets its own separate ₹4 Lakh tax-free slab (Tax Year 2026–27).",
     "Tax-Free Family Income Sharing: Money shared from the HUF to family members is 100% tax-free in their personal returns.",
     "Built Specifically for Ancestral Wealth: Keeps inherited property, rent, and joint family investments neatly separated from personal finances.",
     "Even Lower Yearly Cost: Maintaining an HUF typically costs just ₹5,000 – ₹12,000/yr vs. ₹10,000 – ₹25,000/yr for a Partnership Firm.",
@@ -652,7 +652,7 @@ function buildFitBullets(recId: EntityId, a: Record<string, string>): string[] {
   if (recId === "proprietorship") {
     return [
       "Super Simple & Lowest Yearly Cost: Zero yearly company (ROC) filings—keep your annual compliance affordable at ₹5,000 – ₹15,000/yr.",
-      "Tax-Friendly for Smaller Incomes: Enjoy ₹0 tax up to ₹4 Lakhs under personal tax slabs (TY 2026–27) plus easy presumptive tax filing.",
+      "Tax-Friendly for Smaller Incomes: Enjoy ₹0 tax up to ₹4 Lakhs under personal tax slabs (Tax Year 2026–27) plus easy presumptive tax filing.",
       "100% Quick, Solo Control: Make every decision yourself and withdraw your business earnings anytime with zero extra distribution tax.",
     ];
   }
@@ -678,7 +678,7 @@ function buildFitBullets(recId: EntityId, a: Record<string, string>): string[] {
     ];
   }
   return [
-    "Extra ₹4 Lakh Tax-Free Limit for Your Family: Your HUF gets its own separate PAN card and personal tax slabs (TY 2026–27) to legally lower total family taxes.",
+    "Extra ₹4 Lakh Tax-Free Limit for Your Family: Your HUF gets its own separate PAN card and personal tax slabs (Tax Year 2026–27) to legally lower total family taxes.",
     "Tax-Free Distributions to Family Members: Income shared from the HUF to family members is 100% tax-free in their personal hands.",
     "Minimal Paperwork & Low Cost: Zero company (ROC) filings and very low yearly maintenance (₹5,000 – ₹12,000/yr) while keeping ancestral assets organized.",
   ];
@@ -1131,55 +1131,6 @@ export function StructureFinder() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Hero band                                                                  */
-/* -------------------------------------------------------------------------- */
-
-function Hero({ subtitle }: { subtitle: string }) {
-  return (
-    <section className="relative overflow-hidden gradient-hero text-white">
-      {/* Soft, drifting colour orbs for depth */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        <div className="sf-orb absolute -top-24 -left-16 size-72 rounded-full bg-primary/30 blur-3xl" />
-        <div className="sf-orb-2 absolute -bottom-28 right-[-4rem] size-80 rounded-full bg-primary/25 blur-3xl" />
-        <div className="sf-orb absolute top-10 right-1/3 size-40 rounded-full bg-white/10 blur-2xl" />
-      </div>
-      <div className="hero-grid" />
-      <div className="relative px-6 md:px-10 py-10 md:py-14 max-w-5xl">
-        <div className="sf-rise inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/12 border border-white/20 text-[11px] font-medium text-white/90 mb-5 backdrop-blur-sm">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-60 animate-ping" />
-            <span className="relative inline-flex size-2 rounded-full bg-white" />
-          </span>
-          Free interactive tool · India TY 2026–27
-        </div>
-        <h1
-          className="sf-rise text-3xl md:text-[44px] font-semibold font-display tracking-tight leading-[1.06] max-w-3xl"
-          style={{ animationDelay: "60ms" }}
-        >
-          Find the Optimal Legal Structure for Your Business
-        </h1>
-        <p
-          className="sf-rise mt-4 text-sm md:text-base text-white/80 max-w-2xl leading-relaxed"
-          style={{ animationDelay: "120ms" }}
-        >
-          {subtitle}
-        </p>
-        <div className="sf-rise mt-6 flex flex-wrap gap-2" style={{ animationDelay: "180ms" }}>
-          {["Pvt Ltd", "LLP", "Proprietorship", "Partnership", "Trust", "Society", "HUF"].map((s) => (
-            <span
-              key={s}
-              className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-white/85 hover:bg-white/20 transition-colors"
-            >
-              {s}
-            </span>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
 /* Questionnaire                                                              */
 /* -------------------------------------------------------------------------- */
 
@@ -1206,60 +1157,97 @@ function QuestionnaireView({
   const pct = Math.round((stepNum / total) * 100);
   const selected = answers[q.id] || null;
 
+  const stepLabels = ["Your goal", "Owners & team", "How you'll fund it", "Startup plans", "Profit & exit"];
   return (
-    <div>
-      <Hero subtitle="Answer 5 quick questions and we'll recommend the right structure — Pvt Ltd, LLP, Proprietorship and more — with a side-by-side tax and compliance breakdown for India TY 2026–27." />
-      <div className="max-w-4xl mx-auto px-5 md:px-8 py-8">
-        {/* Progress */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between text-xs mb-2">
-            <span className="font-semibold text-foreground">
-              Question {stepNum} of {total}
-            </span>
-            <span className="text-muted-foreground font-medium">{pct}% Complete</span>
-          </div>
-          <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-            <div className="h-full rounded-full gradient-brand transition-all duration-500" style={{ width: `${pct}%` }} />
-          </div>
-          <div className="mt-3 grid grid-cols-5 gap-2">
-            {QUESTIONS.map((item, idx) => {
-              const isCurrent = idx === currentQ;
-              const isAnswered = Boolean(answers[item.id]);
-              const cls = isCurrent
-                ? "bg-primary border-primary text-white shadow-sm"
-                : isAnswered
-                  ? "bg-primary/10 border-primary/40 text-primary hover:bg-primary/20"
-                  : "bg-surface border-border text-muted-foreground hover:border-primary";
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onJump(idx)}
-                  title={`Question ${idx + 1}: ${item.title}`}
-                  className={`h-9 rounded-lg border text-xs font-semibold flex items-center justify-center transition cursor-pointer ${cls}`}
-                >
-                  {isAnswered && !isCurrent ? "✓" : idx + 1}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+    <div className="relative">
+      {/* Slim top progress bar — the only full-width element, so the page reads
+          as one focused task rather than a marketing hero. */}
+      <div className="sticky top-0 z-20 h-1 w-full bg-muted/70">
+        <div className="h-full gradient-brand transition-all duration-500" style={{ width: `${pct}%` }} />
+      </div>
 
-        {/* Question card — re-keyed per question so it animates in on each step */}
-        <div
-          key={q.id}
-          className="relative rounded-2xl border border-border bg-surface shadow-card p-5 md:p-7 rise-in overflow-hidden"
-        >
-          <div className="absolute inset-x-0 top-0 h-1 gradient-brand" aria-hidden />
-          <h2 className="text-lg md:text-2xl font-semibold tracking-tight leading-snug text-foreground">
-            <span className="text-primary">{stepNum}.</span> {q.title}
-          </h2>
-          <div className="mt-2.5 flex items-start gap-2 rounded-lg border-l-[3px] border-primary bg-primary/[0.06] px-3 py-2 text-xs md:text-sm text-foreground/75 leading-relaxed">
-            <Info className="size-4 text-primary mt-0.5 shrink-0" />
-            <span>
-              <strong className="font-semibold text-foreground">Why we ask this:</strong> {q.tip}
-            </span>
-          </div>
+      <div className="relative mx-auto max-w-6xl px-5 md:px-8 py-8 md:py-12">
+        <div className="grid gap-8 lg:grid-cols-[300px_1fr] lg:gap-14">
+          {/* Journey rail — sticky on desktop, shows where you are and where you're going */}
+          <aside className="lg:sticky lg:top-10 lg:self-start">
+            <div className="label-eyebrow text-primary mb-3">Entity Finder</div>
+            <h1 className="text-2xl md:text-[28px] font-display font-semibold tracking-tight leading-[1.12]">
+              Find your ideal business entity
+            </h1>
+            <p className="mt-3 text-[13.5px] text-muted-foreground leading-relaxed">
+              Five quick questions. We&apos;ll match you to the entity that fits and lay out the tax &amp; compliance picture for Tax Year 2026–27 (Income-tax Act, 2025).
+            </p>
+
+            <ol className="mt-7 space-y-1">
+              {QUESTIONS.map((item, idx) => {
+                const isCurrent = idx === currentQ;
+                const isAnswered = Boolean(answers[item.id]);
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => onJump(idx)}
+                      title={`Question ${idx + 1}: ${item.title}`}
+                      className={
+                        "group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors " +
+                        (isCurrent ? "bg-primary/[0.07]" : "hover:bg-muted/60")
+                      }
+                    >
+                      <span
+                        className={
+                          "grid size-7 shrink-0 place-items-center rounded-full border text-[12px] font-bold transition-colors " +
+                          (isCurrent
+                            ? "border-primary bg-primary text-white"
+                            : isAnswered
+                              ? "border-primary/40 bg-primary/10 text-primary"
+                              : "border-border bg-surface text-muted-foreground")
+                        }
+                      >
+                        {isAnswered && !isCurrent ? <CheckCircle2 className="size-3.5" /> : idx + 1}
+                      </span>
+                      <span
+                        className={
+                          "text-[13px] font-medium leading-tight " +
+                          (isCurrent ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")
+                        }
+                      >
+                        {stepLabels[idx] ?? `Question ${idx + 1}`}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+
+            <div className="mt-8 hidden lg:block">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">Entities we compare</div>
+              <div className="flex flex-wrap gap-1.5">
+                {["Pvt Ltd", "LLP", "Proprietorship", "Partnership", "Trust", "Society", "HUF"].map((s) => (
+                  <span key={s} className="rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </aside>
+
+          {/* Question panel — re-keyed per question so it animates in on each step */}
+          <div key={q.id} className="rise-in min-w-0">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[12.5px] font-semibold text-primary">
+                Question {stepNum} <span className="font-normal text-muted-foreground">/ {total}</span>
+              </span>
+              <span className="text-[12.5px] font-medium text-muted-foreground">{pct}% complete</span>
+            </div>
+            <h2 className="text-xl md:text-[26px] font-display font-semibold tracking-tight leading-snug text-foreground">
+              {q.title}
+            </h2>
+            <div className="mt-3 flex items-start gap-2 rounded-xl bg-primary/[0.06] px-3.5 py-2.5 text-[13px] md:text-sm text-foreground/75 leading-relaxed">
+              <Info className="size-4 text-primary mt-0.5 shrink-0" />
+              <span>
+                <strong className="font-semibold text-foreground">Why we ask:</strong> {q.tip}
+              </span>
+            </div>
 
           <div className="mt-5 grid grid-cols-1 gap-2.5" role="radiogroup" aria-label={q.title}>
             {q.options.map((opt, oi) => {
@@ -1312,23 +1300,24 @@ function QuestionnaireView({
             <p className="mt-4 text-xs font-medium text-destructive">Please choose one option to continue.</p>
           )}
 
-          <div className="mt-7 flex items-center justify-between border-t border-border pt-5">
-            <button
-              type="button"
-              onClick={onPrev}
-              disabled={currentQ === 0}
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40 transition-all cursor-pointer"
-            >
-              <ArrowLeft className="size-3.5" /> Back
-            </button>
-            <button
-              type="button"
-              onClick={onNext}
-              className="sf-cta-sheen flex items-center gap-2 px-5 py-2.5 rounded-lg gradient-brand text-white text-sm font-semibold shadow-brand hover:shadow-elev hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
-            >
-              {currentQ === total - 1 ? "See my result" : "Next"}
-              <ArrowRight className="size-4" />
-            </button>
+            <div className="mt-8 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={onPrev}
+                disabled={currentQ === 0}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-40 transition-all cursor-pointer"
+              >
+                <ArrowLeft className="size-3.5" /> Back
+              </button>
+              <button
+                type="button"
+                onClick={onNext}
+                className="sf-cta-sheen flex items-center gap-2 px-6 py-3 rounded-xl gradient-brand text-white text-sm font-semibold shadow-brand hover:shadow-elev hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
+              >
+                {currentQ === total - 1 ? "See my result" : "Next"}
+                <ArrowRight className="size-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1389,16 +1378,24 @@ function ResultsView(props: {
 
   return (
     <div>
-      <Hero subtitle="Based on your answers, here's the structure that fits best — with the tax, compliance and cost trade-offs laid out, and a one-click path to start your registration." />
+      {/* Compact result header — matches the questionnaire's lighter look
+          instead of the old full-width navy hero. */}
+      <div className="h-1 w-full gradient-brand" />
 
-      <div className="max-w-5xl mx-auto px-5 md:px-8 py-8 space-y-6">
-        {/* Top bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Sparkles className="size-4 text-primary" />
-            Your personalised recommendation
+      <div className="max-w-5xl mx-auto px-5 md:px-8 py-8 md:py-10 space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="label-eyebrow text-primary mb-2 inline-flex items-center gap-1.5">
+              <Sparkles className="size-3.5" /> Your personalised result
+            </div>
+            <h1 className="text-2xl md:text-[32px] font-display font-semibold tracking-tight leading-[1.12]">
+              Here&apos;s the entity that fits best
+            </h1>
+            <p className="mt-3 text-[14px] text-muted-foreground leading-relaxed max-w-xl">
+              Based on your answers — with the tax, compliance and cost trade-offs laid out, and a one-click path to start your registration.
+            </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={onEdit}
@@ -1575,7 +1572,7 @@ function ResultsView(props: {
                         : "border-transparent text-muted-foreground hover:text-foreground")
                     }
                   >
-                    {t === "tax" ? "Income Tax (TY 2026–27)" : "Annual Compliances"}
+                    {t === "tax" ? "Income Tax (Tax Year 2026–27)" : "Annual Compliances"}
                   </button>
                 ))}
               </div>
@@ -1741,7 +1738,7 @@ function TaxCalculator({
           <Calculator className="size-5 text-primary" />
           <h3 className="text-base md:text-xl font-semibold tracking-tight">Interactive Tax Calculator & Savings Estimator</h3>
         </div>
-        <p className="text-xs text-navy-foreground/70 mt-1">Estimated entity-level income tax for India TY 2026–27.</p>
+        <p className="text-xs text-navy-foreground/70 mt-1">Estimated entity-level income tax for India, Tax Year 2026–27.</p>
 
         {/* Profit control */}
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4 items-end">
@@ -1894,7 +1891,7 @@ function TaxCalculator({
         )}
 
         <p className="mt-5 text-[11px] text-muted-foreground leading-relaxed">
-          Estimates only, for entity-level income tax under the Income-tax Act 2025 (TY 2026–27). They exclude GST, TDS,
+          Estimates only, for entity-level income tax under the Income-tax Act 2025 (Tax Year 2026–27). They exclude GST, TDS,
           personal tax on salary/dividends and state levies. Confirm with an advisor before filing.
         </p>
       </div>
@@ -2012,7 +2009,7 @@ function All7Table({
         <table className="w-full text-left border-collapse rounded-xl overflow-hidden border border-border">
           <thead>
             <tr className="bg-navy text-navy-foreground text-sm">
-              <th className="py-3.5 px-4 font-semibold">Entity structure</th>
+              <th className="py-3.5 px-4 font-semibold">Entity</th>
               <th className="py-3.5 px-4 font-semibold">Effective tax rate</th>
               <th className="py-3.5 px-4 font-semibold text-right">Total estimated tax</th>
               <th className="py-3.5 px-4 font-semibold text-right">Post-tax profit</th>

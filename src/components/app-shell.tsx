@@ -240,7 +240,6 @@ export default function AppShell({ children }: { children?: ReactNode }) {
 
   const toggleGroup = (label: string) => {
     cancelAutoCollapse();
-    commitHoverOpen();
     setOpenGroups((prev) => {
       const isCurrentlyOpen = !!prev[label];
       const next: Record<string, boolean> = {};
@@ -264,49 +263,23 @@ export default function AppShell({ children }: { children?: ReactNode }) {
       hoverTimer.current = null;
     }
   };
-  /**
-   * What was open before hovering started, so leaving can put it back.
-   *
-   * Hovering is a look, not a decision: a category the pointer merely passed
-   * over should not stay expanded once the pointer has gone, and whatever was
-   * open before should return. A click commits, and survives the pointer
-   * leaving.
-   */
-  const preHoverState = useRef<Record<string, boolean> | null>(null);
-
+  // Hovering a group opens it and keeps it open — it stays until the pointer
+  // opens another group, or a click/navigation changes it. Hover is treated as
+  // a commit, not a peek, so the list no longer snaps shut when the pointer
+  // leaves (the behaviour the client asked us to change).
   const hoverOpenGroup = (label: string) => {
     cancelHoverOpen();
-    hoverTimer.current = setTimeout(() => {
-      setOpenGroups((prev) => {
-        if (preHoverState.current === null) preHoverState.current = prev;
-        const next: Record<string, boolean> = {};
-        groups.forEach((g) => {
-          next[g.label] = false;
-        });
-        next[label] = true;
-        return next;
-      });
-    }, 140);
+    hoverTimer.current = setTimeout(() => openOnly(label), 140);
   };
 
   /**
-   * Pointer has left the group — heading and its services together, which is
-   * why this sits on the wrapper. On the heading alone it would fire the moment
-   * the pointer moved down into the list it had just opened.
+   * Pointer has left the group. We keep whatever is open as-is and only cancel
+   * a still-pending open, so a group the pointer merely grazed on its way out
+   * doesn't pop open after the pointer has already gone.
    */
   const hoverCloseGroup = () => {
     cancelHoverOpen();
-    const restore = preHoverState.current;
-    if (restore) {
-      preHoverState.current = null;
-      setOpenGroups(restore);
-    }
   };
-
-  /** A click or a navigation is deliberate: keep it when the pointer leaves. */
-  function commitHoverOpen() {
-    preHoverState.current = null;
-  }
 
   useEffect(() => cancelHoverOpen, []);
 
@@ -631,11 +604,9 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                       to="/services/$category"
                       params={{ category: categorySlug(group.label) }}
                       onClick={() => {
-                        commitHoverOpen();
                         closeSidebarOnMobile();
                       }}
                       onFocus={() => {
-                        commitHoverOpen();
                         openOnly(group.label);
                       }}
                       className="flex-1 min-w-0 text-left cursor-pointer select-none"

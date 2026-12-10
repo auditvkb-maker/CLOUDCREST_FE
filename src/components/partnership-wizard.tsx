@@ -6,6 +6,7 @@ import { SignInDialog } from "@/components/sign-in-dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { resolveFees, type CatalogService } from "@/lib/service-catalog";
 import { INDIAN_STATES } from "@/lib/form-options";
+import { DistrictSelect, usePincodeAutofill } from "@/components/address-fields";
 import { blockNegativeKeys, nonNegativeString } from "@/lib/number-input";
 import {
   ShieldCheck, ScrollText, ClipboardList, FileDown, FileCheck2, FileText,
@@ -182,6 +183,7 @@ export function PartnershipStepperWizard({
   const [registeredAddress, setRegisteredAddress] = useState("");
   const [officeState, setOfficeState] = useState(state || "Telangana");
   const [city, setCity] = useState("");
+  const [district, setDistrict] = useState("");
   const [pincode, setPincode] = useState("");
 
   // Tab 3: Nature of Business
@@ -199,6 +201,13 @@ export function PartnershipStepperWizard({
       setOfficeState(state);
     }
   }, [state]);
+
+  // Auto-fill State + District when a valid PIN code is entered.
+  usePincodeAutofill(pincode, (loc) => {
+    if (loc.state) setOfficeState(loc.state);
+    if (loc.district) setDistrict(loc.district);
+    setErrors((prev) => ({ ...prev, officeState: "", district: "", pincode: "" }));
+  });
 
   // Prefill from authenticated profile
   useEffect(() => {
@@ -272,6 +281,10 @@ export function PartnershipStepperWizard({
         fail("officeState", "Please select state.");
       }
 
+      if (!district.trim()) {
+        fail("district", "Please select district.");
+      }
+
       if (!city.trim()) {
         fail("city", "Please enter city.");
       }
@@ -328,7 +341,7 @@ export function PartnershipStepperWizard({
 
   const downloadSummaryPdf = async () => {
     try {
-      const fullAddress = [registeredAddress, city, officeState, pincode ? `- ${pincode}` : ""].filter(Boolean).join(", ").replace(", - ", " - ");
+      const fullAddress = [registeredAddress, city, district, officeState, pincode ? `- ${pincode}` : ""].filter(Boolean).join(", ").replace(", - ", " - ");
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL || ""}/api/requests/summary/pdf`, {
         method: "POST",
         credentials: "include",
@@ -341,6 +354,7 @@ export function PartnershipStepperWizard({
           capital: Number(totalCapital) || 100000,
           address: fullAddress || registeredAddress,
           city,
+          district,
           state: officeState || state,
           pincode,
           objects: `Nature of Business: ${businessNature}${businessDescription ? `\nBusiness / Product Description: ${businessDescription}` : ""}`,
@@ -599,7 +613,30 @@ export function PartnershipStepperWizard({
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-foreground/90 block">
+                        PIN Code *
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={6}
+                        value={pincode}
+                        onChange={(e) => {
+                          setPincode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                          setErrors((prev) => ({ ...prev, pincode: "" }));
+                        }}
+                        placeholder="e.g. 500081"
+                        className={
+                          "w-full bg-input border rounded-lg px-3.5 py-2.5 text-sm ring-focus transition-shadow mono " +
+                          (errors.pincode ? "border-destructive focus:ring-destructive/25" : "border-border")
+                        }
+                      />
+                      {errors.pincode && (
+                        <p className="text-[11px] text-destructive mt-1">{errors.pincode}</p>
+                      )}
+                    </div>
+
                     <div className="space-y-1.5">
                       <label className="text-xs font-medium text-foreground/90 block">
                         State *
@@ -608,6 +645,7 @@ export function PartnershipStepperWizard({
                         value={officeState}
                         onChange={(e) => {
                           setOfficeState(e.target.value);
+                          setDistrict("");
                           setErrors((prev) => ({ ...prev, officeState: "" }));
                         }}
                         className={
@@ -622,6 +660,24 @@ export function PartnershipStepperWizard({
                       </select>
                       {errors.officeState && (
                         <p className="text-[11px] text-destructive mt-1">{errors.officeState}</p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-foreground/90 block">
+                        District *
+                      </label>
+                      <DistrictSelect
+                        state={officeState}
+                        value={district}
+                        onChange={(v) => {
+                          setDistrict(v);
+                          setErrors((prev) => ({ ...prev, district: "" }));
+                        }}
+                        error={errors.district}
+                      />
+                      {errors.district && (
+                        <p className="text-[11px] text-destructive mt-1">{errors.district}</p>
                       )}
                     </div>
 
@@ -644,29 +700,6 @@ export function PartnershipStepperWizard({
                       />
                       {errors.city && (
                         <p className="text-[11px] text-destructive mt-1">{errors.city}</p>
-                      )}
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-foreground/90 block">
-                        PIN Code *
-                      </label>
-                      <input
-                        type="text"
-                        maxLength={6}
-                        value={pincode}
-                        onChange={(e) => {
-                          setPincode(e.target.value.replace(/\D/g, "").slice(0, 6));
-                          setErrors((prev) => ({ ...prev, pincode: "" }));
-                        }}
-                        placeholder="e.g. 500081"
-                        className={
-                          "w-full bg-input border rounded-lg px-3.5 py-2.5 text-sm ring-focus transition-shadow mono " +
-                          (errors.pincode ? "border-destructive focus:ring-destructive/25" : "border-border")
-                        }
-                      />
-                      {errors.pincode && (
-                        <p className="text-[11px] text-destructive mt-1">{errors.pincode}</p>
                       )}
                     </div>
                   </div>
@@ -958,9 +991,10 @@ export function PartnershipStepperWizard({
           partners: Number(partnersCount),
           capital: Number(totalCapital),
           totalCapital: Number(totalCapital),
-          address: [registeredAddress, city, officeState, pincode ? `- ${pincode}` : ""].filter(Boolean).join(", ").replace(", - ", " - ") || registeredAddress,
+          address: [registeredAddress, city, district, officeState, pincode ? `- ${pincode}` : ""].filter(Boolean).join(", ").replace(", - ", " - ") || registeredAddress,
           registeredAddress,
           city,
+          district,
           pincode,
           state: officeState || state,
           businessNature,

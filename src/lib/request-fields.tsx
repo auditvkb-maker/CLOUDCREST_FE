@@ -26,6 +26,7 @@ const KNOWN_FORM_KEYS = new Set([
   "contactPhone",
   "address",
   "city",
+  "district",
   "state",
   "pincode",
   "objects",
@@ -119,10 +120,12 @@ const LABEL_OVERRIDES: Record<string, string> = {
   // Registered office
   state: "State",
   city: "City",
+  district: "District",
   pincode: "PIN Code",
   address: "Registered Office Address",
   officestate: "State of Registered Office",
   // People and counts
+  dscholders: "Directors with a DSC",
   trusteescount: "Number of Trustees",
   committeecount: "Executive Committee Members",
   governingbodycount: "Governing Body Members",

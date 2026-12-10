@@ -6,6 +6,7 @@ import { SignInDialog } from "@/components/sign-in-dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useCatalogService, resolveFees, type CatalogService, type ResolvedFees } from "@/lib/service-catalog";
 import { INDIAN_STATES } from "@/lib/form-options";
+import { DistrictSelect, usePincodeAutofill } from "@/components/address-fields";
 import {
   AlertTriangle, Download, ArrowLeft, ArrowRight, CheckCircle2,
   FileText, Info, ShieldCheck, Zap, ClipboardList, FileDown, Send, Lock,
@@ -227,6 +228,7 @@ export function SocietyStepperWizard({
   const [registeredAddress, setRegisteredAddress] = useState("");
   const [officeState, setOfficeState] = useState(state || "Telangana");
   const [city, setCity] = useState("");
+  const [district, setDistrict] = useState("");
   const [pincode, setPincode] = useState("");
 
   // Tab 3: Nature & Objects
@@ -273,6 +275,13 @@ export function SocietyStepperWizard({
   useEffect(() => {
     if (state) setOfficeState(state);
   }, [state]);
+
+  // Auto-fill State + District when a valid PIN code is entered.
+  usePincodeAutofill(pincode, (loc) => {
+    if (loc.state) setOfficeState(loc.state);
+    if (loc.district) setDistrict(loc.district);
+    setErrors((prev) => ({ ...prev, officeState: "", district: "", pincode: "" }));
+  });
 
   // Adjust activity default on type change
   useEffect(() => {
@@ -331,6 +340,9 @@ export function SocietyStepperWizard({
       }
       if (!officeState.trim()) {
         fail("officeState", "Select state.");
+      }
+      if (!district.trim()) {
+        fail("district", "Select district.");
       }
       if (!city.trim()) {
         fail("city", "Enter city.");
@@ -411,6 +423,7 @@ export function SocietyStepperWizard({
           members: Number(membersCount) || 7,
           address: fullAddress,
           city,
+          district,
           state: officeState || state,
           pincode,
           objects: `Category: ${selectedActivity}\nObjects: ${societyObjects}`,
@@ -562,12 +575,25 @@ export function SocietyStepperWizard({
                     />
                   </Field>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <Field label="PIN Code *" error={errors.pincode}>
+                      <Input
+                        value={pincode}
+                        onChange={(v) => {
+                          setPincode(v.replace(/\D/g, "").slice(0, 6));
+                          setErrors((prev) => ({ ...prev, pincode: "" }));
+                        }}
+                        placeholder="e.g. 500081"
+                        error={errors.pincode}
+                      />
+                    </Field>
+
                     <Field label="State *" error={errors.officeState}>
                       <select
                         value={officeState}
                         onChange={(e) => {
                           setOfficeState(e.target.value);
+                          setDistrict("");
                           setErrors((prev) => ({ ...prev, officeState: "" }));
                         }}
                         className="w-full bg-input border border-border rounded-lg px-3 py-2.5 text-sm ring-focus transition-shadow"
@@ -576,6 +602,18 @@ export function SocietyStepperWizard({
                           <option key={s} value={s}>{s}</option>
                         ))}
                       </select>
+                    </Field>
+
+                    <Field label="District *" error={errors.district}>
+                      <DistrictSelect
+                        state={officeState}
+                        value={district}
+                        onChange={(v) => {
+                          setDistrict(v);
+                          setErrors((prev) => ({ ...prev, district: "" }));
+                        }}
+                        error={errors.district}
+                      />
                     </Field>
 
                     <Field label="City *" error={errors.city}>
@@ -587,18 +625,6 @@ export function SocietyStepperWizard({
                         }}
                         placeholder="e.g. Hyderabad"
                         error={errors.city}
-                      />
-                    </Field>
-
-                    <Field label="PIN Code *" error={errors.pincode}>
-                      <Input
-                        value={pincode}
-                        onChange={(v) => {
-                          setPincode(v.replace(/\D/g, "").slice(0, 6));
-                          setErrors((prev) => ({ ...prev, pincode: "" }));
-                        }}
-                        placeholder="e.g. 500081"
-                        error={errors.pincode}
                       />
                     </Field>
                   </div>
@@ -786,6 +812,7 @@ export function SocietyStepperWizard({
           address: fullAddress,
           registeredAddress,
           city,
+          district,
           pincode,
           state: officeState || state,
           category: selectedActivity,

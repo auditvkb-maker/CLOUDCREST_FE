@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useCatalogService, resolveDocuments, type ResolvedFees } from "@/lib/service-catalog";
 import { useFeeEstimate, type FeeContext } from "@/lib/fees-api";
 import { INDIAN_STATES, INDUSTRY_TYPES } from "@/lib/form-options";
+import { DistrictSelect, usePincodeAutofill } from "@/components/address-fields";
 import {
   AlertTriangle, Download, ArrowLeft, ArrowRight, CheckCircle2,
   Circle, FileText, Info, ShieldCheck, Zap, ClipboardList, FileDown, Send, User, Building2, Coins, Lock, Globe, Loader2,
@@ -190,6 +191,7 @@ export function LlpWizard({ initialName }: { initialName?: string }) {
   const [address, setAddress] = useState("");
   const [state, setState] = useState("Telangana");
   const [city, setCity] = useState("");
+  const [district, setDistrict] = useState("");
   const [pincode, setPincode] = useState("");
   const [applicantEmail, setApplicantEmail] = useState("");
   const [applicantPhone, setApplicantPhone] = useState("");
@@ -216,6 +218,13 @@ export function LlpWizard({ initialName }: { initialName?: string }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [stepError, setStepError] = useState<string | null>(null);
 
+  // Auto-fill State + District when a valid PIN code is entered.
+  usePincodeAutofill(pincode, (loc) => {
+    if (loc.state) setState(loc.state);
+    if (loc.district) setDistrict(loc.district);
+    setErrors((prev) => ({ ...prev, state: "", district: "", pincode: "" }));
+  });
+
   const effectiveIndustry = industryType === "Other" ? industryOther.trim() : industryType;
   const isForeign = jurisdiction === "foreign";
   const stepKey = STEPS[step]?.key;
@@ -237,7 +246,7 @@ export function LlpWizard({ initialName }: { initialName?: string }) {
   const { service, loading: catalogLoading } = useCatalogService(["llp"]);
   const { documents, fromCatalog: docsFromCatalog } = resolveDocuments(service, FALLBACK_DOCS);
 
-  const feeContext: FeeContext = { kind: "llp", contribution: capital, jurisdiction, partners };
+  const feeContext: FeeContext = { kind: "llp", contribution: capital, jurisdiction, partners, state };
   const estimate = useFeeEstimate(feeContext, !!user);
   const fees: ResolvedFees = {
     lines: estimate.lines,
@@ -289,6 +298,10 @@ export function LlpWizard({ initialName }: { initialName?: string }) {
       if (!state.trim()) {
         newErrors.state = "Please select state.";
         if (!globalMsg) globalMsg = "State is required.";
+      }
+      if (!district.trim()) {
+        newErrors.district = "Please select a district.";
+        if (!globalMsg) globalMsg = "District is required.";
       }
       if (!city.trim()) {
         newErrors.city = "Please enter city.";
@@ -348,6 +361,7 @@ export function LlpWizard({ initialName }: { initialName?: string }) {
           objects,
           address,
           city,
+          district,
           state,
           pincode,
           // Catalog-driven line items; the PDF renders whatever labels it gets.
@@ -629,11 +643,14 @@ export function LlpWizard({ initialName }: { initialName?: string }) {
                         error={errors.address}
                       />
                     </Field>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      <Field label="PIN Code *" error={errors.pincode}>
+                        <Input value={pincode} onChange={(v) => setPincode(v)} placeholder="e.g. 500081" error={errors.pincode} />
+                      </Field>
                       <Field label="State *" error={errors.state}>
                         <select
                           value={state}
-                          onChange={(e) => { setState(e.target.value); setErrors((prev) => ({ ...prev, state: "" })); }}
+                          onChange={(e) => { setState(e.target.value); setDistrict(""); setErrors((prev) => ({ ...prev, state: "" })); }}
                           className={
                             "w-full bg-input border rounded-lg px-3 py-2.5 text-sm ring-focus transition-shadow " +
                             (errors.state ? "border-destructive focus:ring-destructive/25" : "border-border")
@@ -644,11 +661,16 @@ export function LlpWizard({ initialName }: { initialName?: string }) {
                           ))}
                         </select>
                       </Field>
+                      <Field label="District *" error={errors.district}>
+                        <DistrictSelect
+                          state={state}
+                          value={district}
+                          onChange={(v) => { setDistrict(v); setErrors((prev) => ({ ...prev, district: "" })); }}
+                          error={errors.district}
+                        />
+                      </Field>
                       <Field label="City *" error={errors.city}>
                         <Input value={city} onChange={(v) => setCity(v)} placeholder="e.g. Hyderabad" error={errors.city} />
-                      </Field>
-                      <Field label="PIN Code *" error={errors.pincode}>
-                        <Input value={pincode} onChange={(v) => setPincode(v)} placeholder="e.g. 500081" error={errors.pincode} />
                       </Field>
                     </div>
                   </div>
@@ -772,7 +794,7 @@ export function LlpWizard({ initialName }: { initialName?: string }) {
                     </div>
                     <div className="sm:col-span-2">
                       <dt className="text-muted-foreground">Registered Office</dt>
-                      <dd className="font-semibold text-foreground mt-0.5">{address ? `${address}, ${city}, ${state} - ${pincode}` : "—"}</dd>
+                      <dd className="font-semibold text-foreground mt-0.5">{address ? `${address}, ${city}, ${district}, ${state} - ${pincode}` : "—"}</dd>
                     </div>
                   </dl>
                 </div>
@@ -900,6 +922,7 @@ export function LlpWizard({ initialName }: { initialName?: string }) {
           ...(effectiveIndustry ? { industryType: effectiveIndustry } : {}),
           address,
           city,
+          district,
           state,
           pincode,
           directors: partners,

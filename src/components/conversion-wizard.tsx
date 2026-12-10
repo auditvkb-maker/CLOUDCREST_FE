@@ -11,6 +11,7 @@ import { useFeeEstimate, type ConversionFeeContext } from "@/lib/fees-api";
 import { resolveConversionRules, ruleLines } from "@/lib/conversion-rules";
 import { useMcaNameCheck, type McaNameCheckResult } from "@/lib/use-mca-name-check";
 import { INDIAN_STATES, INDUSTRY_TYPES } from "@/lib/form-options";
+import { DistrictSelect, usePincodeAutofill } from "@/components/address-fields";
 import {
   Field,
   FeesStep,
@@ -214,6 +215,7 @@ export function ConversionWizard({
   const [address, setAddress] = useState("");
   const [officeState, setOfficeState] = useState("");
   const [city, setCity] = useState("");
+  const [district, setDistrict] = useState("");
   const [pincode, setPincode] = useState("");
 
   // Step 5 — capital.
@@ -225,6 +227,13 @@ export function ConversionWizard({
   const [openSignIn, setOpenSignIn] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [stepError, setStepError] = useState<string | null>(null);
+
+  // Auto-fill State + District when a valid PIN code is entered.
+  usePincodeAutofill(pincode, (loc) => {
+    if (loc.state) setOfficeState(loc.state);
+    if (loc.district) setDistrict(loc.district);
+    setErrors((prev) => ({ ...prev, officeState: "", district: "", pincode: "" }));
+  });
 
   // Pre-fill the member counts from the type's minimums, as the HTML does
   // (e.g. OPC → Pvt opens at 2 shareholders / 2 directors).
@@ -326,6 +335,7 @@ export function ConversionWizard({
     if (layout.office) {
       add("address", "Registered Office Address", address.trim());
       add("state", "State", officeState);
+      add("district", "District", district.trim());
       add("city", "City", city.trim());
       add("pincode", "PIN Code", pincode.trim());
     }
@@ -345,7 +355,7 @@ export function ConversionWizard({
   }, [
     title, layout, existingName, cin, mcaCompany, name1, name2, industryType, objects,
     currentShareholders, currentDirectors, proposedShareholders, proposedDirectors,
-    shareholders, directors, partners, address, officeState, city, pincode,
+    shareholders, directors, partners, address, officeState, district, city, pincode,
     authorisedCapital, paidUpCapital, contribution,
   ]);
 
@@ -408,6 +418,7 @@ export function ConversionWizard({
     } else if (key === "office") {
       if (!address.trim()) fail("address", "Registered office address is required.");
       if (!officeState) fail("officeState", "Please select the state.");
+      if (!district.trim()) fail("district", "Please select the district.");
       if (!city.trim()) fail("city", "City is required.");
       if (!PIN_RE.test(pincode.trim())) fail("pincode", "Enter a valid 6-digit PIN code.");
     } else if (key === "capital") {
@@ -738,20 +749,7 @@ export function ConversionWizard({
                   <Field label="Registered Office Address *" error={errors.address}>
                     <Input value={address} onChange={setAddress} placeholder="Registered office address" error={errors.address} />
                   </Field>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <Field label="State *" error={errors.officeState}>
-                      <Select value={officeState} onChange={setOfficeState} error={errors.officeState}>
-                        <option value="">Select state…</option>
-                        {INDIAN_STATES.map((s) => (
-                          <option key={s} value={s}>
-                            {s}
-                          </option>
-                        ))}
-                      </Select>
-                    </Field>
-                    <Field label="City *" error={errors.city}>
-                      <Input value={city} onChange={setCity} placeholder="City" error={errors.city} />
-                    </Field>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <Field label="PIN Code *" error={errors.pincode}>
                       <Input
                         value={pincode}
@@ -760,6 +758,31 @@ export function ConversionWizard({
                         maxLength={6}
                         error={errors.pincode}
                       />
+                    </Field>
+                    <Field label="State *" error={errors.officeState}>
+                      <Select
+                        value={officeState}
+                        onChange={(v) => { setOfficeState(v); setDistrict(""); }}
+                        error={errors.officeState}
+                      >
+                        <option value="">Select state…</option>
+                        {INDIAN_STATES.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Field label="District *" error={errors.district}>
+                      <DistrictSelect
+                        state={officeState}
+                        value={district}
+                        onChange={setDistrict}
+                        error={errors.district}
+                      />
+                    </Field>
+                    <Field label="City *" error={errors.city}>
+                      <Input value={city} onChange={setCity} placeholder="City" error={errors.city} />
                     </Field>
                   </div>
                 </Section>
