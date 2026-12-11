@@ -329,16 +329,23 @@ function AuthPage() {
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-background">
       {/* Left brand */}
-      <div className="hidden lg:flex flex-col justify-between gradient-hero text-white p-10 relative overflow-hidden">
+      <div
+        className="hidden lg:flex flex-col justify-between text-white p-10 relative overflow-hidden"
+        style={{ background: "linear-gradient(160deg, #0B1F3A 0%, #0F2747 60%, #132F57 100%)" }}
+      >
         <div
           className="absolute inset-0 opacity-40 pointer-events-none"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 20% 20%, oklch(0.58 0.22 27 / 0.35), transparent 40%), radial-gradient(circle at 80% 80%, oklch(0.62 0.16 152 / 0.35), transparent 45%), radial-gradient(circle at 60% 30%, oklch(0.55 0.20 255 / 0.35), transparent 45%)",
+              "radial-gradient(circle at 85% 85%, rgb(59 120 208 / 0.30), transparent 50%), radial-gradient(circle at 70% 25%, rgb(59 120 208 / 0.14), transparent 45%)",
           }}
         />
-        <Link to="/" className="relative flex items-center gap-3">
-          <img src={logoLight} alt="FoundersKite" className="h-10 w-auto" />
+        <Link to="/" className="relative inline-flex self-start items-center">
+          <img
+            src={logoLight}
+            alt="FoundersKite"
+            className="h-14 w-auto"
+          />
         </Link>
         <div className="relative space-y-6 max-w-md">
           <h1 className="text-4xl font-display font-semibold leading-tight">
