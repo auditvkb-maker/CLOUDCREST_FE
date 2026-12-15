@@ -4,7 +4,7 @@ import { useTypedPlaceholder } from "@/lib/use-typed-placeholder";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCatalogGroups } from "@/lib/service-catalog";
-import { describe } from "@/lib/service-descriptions";
+import { cardText } from "@/lib/service-descriptions";
 import { useAuth } from "@/hooks/use-auth";
 import { SignInDialog } from "@/components/sign-in-dialog";
 import { useSidebarControl } from "@/components/app-shell";
@@ -817,7 +817,7 @@ export function LandingHero() {
                     {m.title}
                   </div>
                   <div className="relative flex-1 mt-2 text-[13px] font-sans leading-relaxed text-muted-foreground transition-colors duration-300 group-hover:text-white/75">
-                    {describe(m.slug, m.title, m.short)}
+                    {cardText(m)}
                   </div>
                   {(m.timelineDays || m.documentsCount != null) && (
                     <div className="relative mt-4 flex flex-wrap items-center gap-2">

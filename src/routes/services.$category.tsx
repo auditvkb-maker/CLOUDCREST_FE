@@ -5,7 +5,7 @@ import { Reveal } from "@/components/reveal";
 import { useAuth } from "@/hooks/use-auth";
 import { useCatalogGroups } from "@/lib/service-catalog";
 import { categorySlug } from "@/lib/category-slug";
-import { describe } from "@/lib/service-descriptions";
+import { cardText } from "@/lib/service-descriptions";
 
 /**
  * One page per catalog category (Entity Registration, Tax Registration, ...).
@@ -139,7 +139,7 @@ function CategoryPage() {
                       {m.title}
                     </h2>
                     <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-muted-foreground">
-                      {m.description?.trim() ? m.description : describe(m.slug, m.title, m.short)}
+                      {cardText(m)}
                     </p>
 
                     <div className="mt-5 flex flex-wrap items-center gap-2">

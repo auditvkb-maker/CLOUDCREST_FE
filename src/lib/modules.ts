@@ -14,6 +14,8 @@ export type ModuleItem = {
   form?: string;
   /** Admin-authored description (About tab). Empty when unset — the card falls back. */
   description?: string | null;
+  /** Admin-authored short card line. Wins over `description` on cards when set. */
+  cardDescription?: string | null;
   /** Home-card chips, admin-editable (null when unset — the card falls back). */
   timelineDays?: string | null;
   documentsCount?: number | null;
@@ -113,7 +115,7 @@ export type CatalogGroup = {
   label: string;
   comingSoon?: boolean;
   items: {
-    slug: string; title: string; short: string; description?: string | null; authority: string; form: string; icon?: string;
+    slug: string; title: string; short: string; description?: string | null; cardDescription?: string | null; authority: string; form: string; icon?: string;
     timelineDays?: string | null; documentsCount?: number | null; featured?: boolean;
   }[];
 };
@@ -237,6 +239,7 @@ export function catalogToGroups(groups: CatalogGroup[]): ModuleGroup[] {
             title: i.title,
             short: i.short || i.title,
             description: i.description ?? null,
+            cardDescription: i.cardDescription ?? null,
             icon: groupIcon,
             authority: i.authority || "—",
             form: i.form || undefined,

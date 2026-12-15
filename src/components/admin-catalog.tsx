@@ -645,6 +645,8 @@ function ServiceDialog({
     svc?.documentsCount != null ? String(svc.documentsCount) : "",
   );
   const [icon, setIcon] = useState(svc?.icon || "");
+  // One-line blurb for the service's card, separate from the About tab text.
+  const [cardDescription, setCardDescription] = useState(svc?.cardDescription || "");
   const [actsRulesPdfs, setActsRulesPdfs] = useState<{ name: string; url: string }[]>(() => {
     if (!svc?.actsRulesPdfs) return [];
     try {
@@ -743,6 +745,7 @@ function ServiceDialog({
       const payload = {
         name,
         description: tabsList.find((t) => t.id === "about")?.content || "",
+        cardDescription: cardDescription.trim(),
         professionalFee: String(profFeeAmount),
         govtFee: "0",
         gstPercent: "0",
@@ -1122,6 +1125,18 @@ function ServiceDialog({
                 <input value={documentsCount} onChange={(e) => setDocumentsCount(e.target.value.replace(/[^0-9]/g, ""))} inputMode="numeric" placeholder="15" className="w-full bg-input border border-border rounded-lg px-3 py-2.5 text-sm ring-focus mono" />
               </Field>
             </div>
+          )}
+          {!isLauncherVariant && (
+            <Field label="Card description — the short line under the name on service cards">
+              <textarea
+                value={cardDescription}
+                onChange={(e) => setCardDescription(e.target.value)}
+                rows={2}
+                maxLength={300}
+                placeholder="e.g. Convert your Private Limited Company into a Public Limited Company, filed end to end."
+                className="w-full bg-input border border-border rounded-lg px-3 py-2.5 text-sm ring-focus resize-y"
+              />
+            </Field>
           )}
           <Field label="Icon (lucide name, e.g. Award, Shield, Wallet)">
             <input

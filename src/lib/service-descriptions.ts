@@ -31,3 +31,11 @@ export const describe = (slug: string, title: string, short: string) =>
   (slug.startsWith("conversion-")
     ? `Convert from ${short || title} with FoundersKite's compliance experts, filed end to end.`
     : `Register your ${short || title} with FoundersKite's compliance experts, filed end to end.`);
+
+/**
+ * The line shown under a service's name on its card: the admin's Card
+ * description, else the default above. The longer About text belongs to the
+ * service's own page and is never shown on a card.
+ */
+export const cardText = (m: { slug: string; title: string; short: string; cardDescription?: string | null }) =>
+  m.cardDescription?.trim() || describe(m.slug, m.title, m.short);

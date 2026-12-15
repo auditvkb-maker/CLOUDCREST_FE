@@ -725,7 +725,9 @@ export default function AppShell({ children }: { children?: ReactNode }) {
           <SiteFooter />
         </main>
 
-        <ServiceNudge />
+        {/* The sliding "try this service" character is for customers only —
+            admins and coordinators (staff) never see it. */}
+        {!isStaff && !isAdminView && <ServiceNudge />}
       </div>
 
       {/* Floating support ticket widget — hidden inside the admin console, since
