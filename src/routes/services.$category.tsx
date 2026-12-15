@@ -27,7 +27,7 @@ const INTRO: Record<string, { lead: string; help: string }> = {
   },
   "Tax Registration": {
     lead: "The tax and trade registrations your business needs to operate and invoice legally.",
-    help: "GST, PAN/TAN, MSME and import-export codes are filed against your entity details.",
+    help: "GST, PAN/TAN, MSME and import-export codes are filed with your entity details.",
   },
   "Labour Law": {
     lead: "Register as an employer and stay compliant with labour and social-security law.",

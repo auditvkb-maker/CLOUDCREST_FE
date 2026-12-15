@@ -3,10 +3,10 @@
 // well.
 const DESCRIPTIONS: Record<string, string> = {
   company: "Register your Private Limited Company end to end — from name approval to your incorporation certificate.",
-  llp: "Set up your Limited Liability Partnership with drafting, DIN/DSC and all MCA filings handled for you.",
+  llp: "Set up your Limited Liability Partnership with deed drafting, DIN/DSC and all MCA filings handled for you.",
   partnership: "Register your Partnership Firm with a professionally drafted partnership deed and registration.",
   huf: "Create your Hindu Undivided Family entity with deed drafting and PAN, ready for tax benefits.",
-  gst: "Get your GST registration and GSTIN filed and followed up by our experts, start to finish.",
+  gst: "Get your GST registration filed, GST returns filed and followed up by our experts.",
   "pan-tan": "Apply for your business PAN and TAN together in a single, guided application flow.",
   msme: "Get your MSME / Udyam registration certificate quickly for subsidies, tenders and easy credit.",
   iec: "Get your Import-Export Code (IEC) from DGFT so your business can trade across borders.",
@@ -27,4 +27,7 @@ const DESCRIPTIONS: Record<string, string> = {
 };
 
 export const describe = (slug: string, title: string, short: string) =>
-  DESCRIPTIONS[slug] ?? `Register your ${short || title} with FoundersKite's compliance experts, filed end to end.`;
+  DESCRIPTIONS[slug] ??
+  (slug.startsWith("conversion-")
+    ? `Convert from ${short || title} with FoundersKite's compliance experts, filed end to end.`
+    : `Register your ${short || title} with FoundersKite's compliance experts, filed end to end.`);

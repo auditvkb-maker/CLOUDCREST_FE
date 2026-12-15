@@ -855,7 +855,7 @@ export function CompanyWizard({
                           active={liability === "shares"}
                           onClick={() => setLiability("shares")}
                           title="Limited by Shares"
-                          subtitle="Has a share capital you'll set"
+                          subtitle="You'll set the share capital"
                           tooltip="Limited by Shares: Members' liability is limited to the unpaid amount on shares held by them. Most common for commercial businesses."
                         />
                         <OptionCard
